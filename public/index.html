@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101018">
+  <meta name="description" content="Pronađi boju u stvarnom svijetu. Igraj solo ili izazovi prijatelje.">
+  <title>Zaustavite momenat na tren!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" id="homeBrand"><span class="brand-mark">◉</span><span>ZAUSTAVITE MOMENAT<br><small>NA TREN!</small></span></a>
+      <div class="top-status"><span class="live-dot"></span> IGRAJ GDJE GOD DA SI</div>
+    </header>
+
+    <section id="homeScreen" class="screen active">
+      <div class="hero">
+        <div class="eyebrow"><span></span> BOJA JE SVUDA OKO TEBE</div>
+        <h1>Pronađi boju.<br><em>Uhvatite momenat.</em></h1>
+        <p class="hero-copy">Dobiješ boju, imaš 60 sekundi i cijeli svijet kao paletu. Pronađi predmet, fotografiši ga i pokaži koliko dobro vidiš boje.</p>
+        <div class="hero-swatch"><div class="swatch-chip"></div><div><b>SVAKI PUT NOVI IZAZOV</b><small>Jedna boja. Bezbroj mogućnosti.</small></div><span class="sparkle">✳</span></div>
+      </div>
+      <div class="mode-grid">
+        <button class="mode-card solo-card" id="soloBtn">
+          <span class="mode-icon">◒</span><span class="mode-tag">IGRAJ SAM</span><strong>Solo izazov</strong><small>Obori svoj rekord i popuni top 5 najboljih fotografija.</small><span class="mode-arrow">↗</span>
+        </button>
+        <button class="mode-card multi-card" id="multiBtn">
+          <span class="mode-icon">◎</span><span class="mode-tag">OKUPI EKIPU</span><strong>Multiplayer</strong><small>Napravi sobu, pozovi prijatelje i uporedite rezultate.</small><span class="mode-arrow">↗</span>
+        </button>
+      </div>
+      <div class="home-bottom"><span>📸 KAMERA JE TVOJE ORUŽJE</span><span>01 / PRONAĐI · 02 / SLIKAJ · 03 / POBIJEDI</span></div>
+    </section>
+
+    <section id="soloScreen" class="screen">
+      <div class="section-head"><button class="back-btn" data-home>←</button><div><div class="eyebrow">LIČNI IZAZOV</div><h2>Solo izazov</h2></div><span class="pill">TOP 5</span></div>
+      <div class="record-strip"><div><small>NAJBOLJI REZULTAT</small><strong id="bestScore">--<i>%</i></strong></div><div class="record-divider"></div><div><small>UKUPNO POKUŠAJA</small><strong id="attemptCount">0</strong></div><div class="record-divider"></div><div><small>NAJBOLJI NIZ</small><strong id="streakCount">0</strong></div></div>
+      <div class="solo-layout">
+        <div class="panel challenge-panel">
+          <div class="panel-label">TVOJ SLJEDEĆI IZAZOV <span class="tiny-dot"></span></div>
+          <div class="mini-swatch" id="soloPreview"><span>?</span></div>
+          <p class="muted center">Spreman da pronađeš ovu boju?</p>
+          <button class="primary-btn full" id="startSoloBtn">Započni izazov <span>↗</span></button>
+          <div class="rule-line">60 SEKUNDI · JEDNA FOTOGRAFIJA</div>
+        </div>
+        <div class="panel leaderboard-panel">
+          <div class="panel-title"><div><span class="eyebrow">TVOJA KOLEKCIJA</span><h3>Najboljih 5</h3></div><span class="trophy">♛</span></div>
+          <div id="leaderboard" class="leaderboard-list"></div>
+          <p class="privacy-note">🔒 Rezultati i fotografije čuvaju se samo na ovom uređaju.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="multiScreen" class="screen">
+      <div class="section-head"><button class="back-btn" data-home>←</button><div><div class="eyebrow">IGRAJTE ZAJEDNO</div><h2>Multiplayer</h2></div></div>
+      <div class="room-grid">
+        <div class="panel room-panel"><div class="room-symbol">✳</div><div class="eyebrow">TI SI DOMAĆIN</div><h3>Napravi novu sobu</h3><p class="muted">Postavi izazov i podijeli kod sa ekipom.</p>
+          <label for="hostName">Tvoje ime</label><input id="hostName" maxlength="18" placeholder="Npr. Alex" value="">
+          <div class="settings-row"><div><label for="roundLength">Vrijeme po rundi</label><select id="roundLength"><option value="45">45 sekundi</option><option value="60" selected>60 sekundi</option><option value="90">90 sekundi</option><option value="120">120 sekundi</option></select></div><div><label for="roundCount">Broj rundi</label><select id="roundCount"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></div></div>
+          <button class="primary-btn full" id="createRoomBtn">Napravi sobu <span>↗</span></button>
+        </div>
+        <div class="panel room-panel join-panel"><div class="room-symbol join-symbol">⌁</div><div class="eyebrow">VEĆ IMAŠ POZIV?</div><h3>Pridruži se sobi</h3><p class="muted">Unesi kod koji ti je poslao domaćin.</p>
+          <label for="joinName">Tvoje ime</label><input id="joinName" maxlength="18" placeholder="Kako da te zovemo?">
+          <label for="joinCode">Kod sobe</label><input id="joinCode" class="code-input" maxlength="5" placeholder="ABCDE" autocomplete="off">
+          <button class="secondary-btn full" id="joinRoomBtn">Pridruži se <span>→</span></button>
+        </div>
+      </div>
+      <p id="roomError" class="error-text"></p>
+    </section>
+
+    <section id="roomScreen" class="screen">
+      <div class="section-head"><button class="back-btn" data-home>←</button><div><div class="eyebrow">PRIVATNA SOBA</div><h2 id="roomHeading">Čekaonica</h2></div><span class="pill" id="roomStatus">ČEKA SE</span></div>
+      <div class="room-code-card"><div><small>KOD ZA PRIDRUŽIVANJE</small><strong id="roomCode">-----</strong></div><button id="copyCodeBtn" class="copy-btn">Kopiraj kod ↗</button></div>
+      <div class="panel players-panel"><div class="panel-title"><div><span class="eyebrow">EKIPA NA OKUPU</span><h3>Igrači <span id="playerCount">0</span>/12</h3></div><span class="player-icon">♙</span></div><div id="playersList" class="players-list"></div></div>
+      <div class="room-controls"><p class="muted" id="hostHint">Pošalji kod prijateljima i pokreni igru kada ste spremni.</p><button id="startRoomBtn" class="primary-btn">Pokreni igru <span>↗</span></button></div>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="game-top"><div><div class="eyebrow" id="gameModeLabel">SOLO IZAZOV</div><div class="round-label" id="roundLabel">RUNDA 1</div></div><div class="timer-wrap"><svg viewBox="0 0 64 64"><circle class="timer-track" cx="32" cy="32" r="27"></circle><circle class="timer-progress" id="timerProgress" cx="32" cy="32" r="27"></circle></svg><strong id="timerText">60</strong></div></div>
+      <div class="target-card"><div><span class="eyebrow">PRONAĐI NEŠTO OVE BOJE</span><h2 id="targetName">Tvoja boja</h2><span id="targetHex" class="hex-code">#AABBCC</span></div><div class="target-swatch" id="targetSwatch"></div></div>
+      <div class="camera-panel panel">
+        <div class="camera-heading"><div><span class="eyebrow">TVOJ OBJEKTIV</span><h3>Uhvatite boju</h3></div><span class="camera-live"><i></i> KAMERA</span></div>
+        <div class="camera-stage" id="cameraStage">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <canvas id="photoCanvas" hidden></canvas>
+          <div class="camera-placeholder" id="cameraPlaceholder"><span class="camera-placeholder-icon">◎</span><b>Spremi kameru</b><small>Usmjeri kameru prema predmetu<br>koji najviše odgovara boji.</small><button id="enableCameraBtn" class="camera-start-btn">Uključi kameru</button><label class="camera-start-btn file-btn">Ili slikaj telefonom<input type="file" id="fileInput" accept="image/*" capture="environment" hidden></label></div>
+          <div class="viewfinder" id="viewfinder"><span></span><span></span><span></span><span></span><div class="focus-hint">POSTAVI PREDMET U OKVIR</div></div>
+          <div class="camera-bottom-label">CENTRIRAJ PREDMET ZA PRECIZNIJU ANALIZU</div>
+        </div>
+        <div class="camera-actions"><button class="secondary-btn" id="captureBtn" disabled>◉ Fotografisi</button><button class="primary-btn" id="retakeBtn" hidden>Ponovi <span>↻</span></button><button class="primary-btn" id="submitPhotoBtn" disabled>Potvrdi fotografiju <span>↗</span></button></div>
+        <div id="analysisResult" class="analysis-result" hidden></div>
+      </div>
+      <p class="game-tip">✦ Savjet: približi kameru predmetu i izbjegavaj jako direktno svjetlo.</p>
+    </section>
+
+    <section id="resultsScreen" class="screen">
+      <div class="section-head"><div><div class="eyebrow">REZULTATI IZAZOVA</div><h2 id="resultsTitle">Kako ste prošli?</h2></div><span class="pill">REZULTATI</span></div>
+      <div id="resultsContent"></div>
+      <div class="results-actions"><button class="primary-btn" id="nextRoundBtn">Sljedeća runda <span>↗</span></button><button class="secondary-btn" data-home>Početni ekran</button></div>
+    </section>
+
+    <footer class="footer"><span>ZAUSTAVITE MOMENAT NA TREN!</span><span>SVIJET JE TVOJA PALETA.</span></footer>
+  </main>
+  <div id="countdown" class="countdown" hidden></div>
+  <div id="toast" class="toast"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/client.js"></script>
+</body>
+</html>
