@@ -4,7 +4,7 @@ const screens = ["homeScreen","soloScreen","multiScreen","roomScreen","gameScree
 let mode = "solo", roomCode = null, roomState = null, isHost = false;
 let target = null, stream = null, capturedBlob = null, capturedData = null;
 let timerInterval = null, secondsLeft = 60, roundSeconds = 60, soloAttempts = 0;
-let roundLive = false, submittedRound = false, foundHex = null, cdTimer = null, soloStreak = 0, soloBest = 0, currentScore = null, waitingForRoomResults = false;
+let shareText = "", roundLive = false, submittedRound = false, foundHex = null, cdTimer = null, soloStreak = 0, soloBest = 0, currentScore = null, waitingForRoomResults = false;
 const STORE_KEY = "zaustaviteMomenat.solo.v1";
 const paletteNames = [
   ["crvena",0,15],["narandžasta",16,40],["žuta",41,65],["zelena",66,160],
@@ -54,7 +54,8 @@ function colorName(t){
   if(n==="smeđa"||n==="roze") return n;
   return (l<40?"tamno":l>62?"svijetlo":"")+n;
 }
-function beep(f=660,d=.08){try{const a=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d);}catch{}}
+let muted=false;try{muted=localStorage.getItem("zm.muted")==="1";}catch{}
+function beep(f=660,d=.08){if(muted)return;try{const a=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d);}catch{}}
 function runCountdown(ms,done){
   const el=$("countdown");if(ms<=300){done();return;}
   const end=Date.now()+ms;let last=0;clearInterval(cdTimer);
@@ -63,6 +64,7 @@ function runCountdown(ms,done){
     if(left!==last){last=left;el.hidden=false;el.textContent=left;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");beep(520);}};
   t();cdTimer=setInterval(t,150);
 }
+function countUp(el,to){if(!el)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=(to*(1-Math.pow(1-k,3))).toFixed(1)+"%";if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 function randomTarget() {
   const h=Math.floor(Math.random()*360),s=48+Math.floor(Math.random()*43),l=31+Math.floor(Math.random()*39);
   return {h,s,l,hex:hslToHex(h,s,l),name:colorName({h,s,l})};
@@ -96,7 +98,7 @@ async function enableCamera() {
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:960}},audio:false});
     $("cameraVideo").srcObject=stream;await $("cameraVideo").play();
     $("cameraPlaceholder").hidden=true;$("captureBtn").disabled=false;
-  } catch(e) { toast(e.message.includes("Permission")?"Dozvoli pristup kameri u postavkama preglednika.":e.message||"Ne mogu otvoriti kameru."); }
+  } catch(e) { toast(e.name==="NotAllowedError"?"Dozvoli pristup kameri u postavkama preglednika.":e.name==="NotFoundError"?"Kamera nije pronađena. Koristi dugme „Ili slikaj telefonom“.":e.message||"Ne mogu otvoriti kameru."); }
 }
 function startGame(which) {
   mode=which;capturedBlob=null;capturedData=null;currentScore=null;
@@ -108,7 +110,7 @@ function startGame(which) {
   roundSeconds=which==="solo"?60:(roomState?.seconds||60);
   target=which==="solo"?randomTarget():(roomState?.target||randomTarget());setTarget(target);
   showScreen("gameScreen");
-  roundLive=false;submittedRound=false;
+  roundLive=false;submittedRound=false;$("liveStatus").hidden=true;
   const startIn=which==="solo"?3000:(roomState?.startIn||0);
   const remainSec=which==="solo"?roundSeconds:Math.max(1,Math.ceil(((roomState?.remaining||roundSeconds*1000)-startIn)/1000));
   $("timerText").textContent=remainSec;$("timerText").classList.remove("danger");
@@ -122,7 +124,7 @@ function capturePhoto() {
   if(!roundLive){toast("Sačekaj početak runde.");return;}
   const video=$("cameraVideo");if(!video.videoWidth){toast("Kamera još nije spremna.");return;}
   const canvas=$("photoCanvas"),ctx=canvas.getContext("2d");
-  const side=Math.min(video.videoWidth,video.videoHeight);
+  const side=Math.min(video.videoHeight,video.videoWidth*3/4); // tačno vidljivo područje (4:3)
   const sx=(video.videoWidth-side)/2,sy=(video.videoHeight-side)/2;
   canvas.width=480;canvas.height=480;ctx.drawImage(video,sx,sy,side,side,0,0,480,480);
   capturedData=canvas.toDataURL("image/jpeg",.78);capturedBlob=capturedData;
@@ -130,36 +132,11 @@ function capturePhoto() {
   $("retakeBtn").hidden=false;$("submitPhotoBtn").disabled=false;
   analyzePhoto(canvas);
 }
-function rgbToLab(r,g,b) {
-  r/=255;g/=255;b/=255;
-  const lin=v=>v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92;
-  r=lin(r);g=lin(g);b=lin(b);
-  let x=(r*.4124+g*.3576+b*.1805)/.95047;
-  let y=(r*.2126+g*.7152+b*.0722)/1;
-  let z=(r*.0193+g*.1192+b*.9505)/1.08883;
-  const f=v=>v>0.008856?Math.cbrt(v):(7.787*v+16/116);
-  x=f(x);y=f(y);z=f(z);
-  return [116*y-16,500*(x-y),200*(y-z)];
-}
 function analyzePhoto(canvas) {
   const W=canvas.width,d=canvas.getContext("2d",{willReadFrequently:true}).getImageData(0,0,W,W).data;
-  const tl=rgbToLab(...hexRgb(target.hex)),s0=Math.floor(W*.2),e0=Math.floor(W*.8),bins=new Map(),labs=[];
-  const dE=(a,b)=>Math.sqrt((.6*(a[0]-b[0]))**2+(a[1]-b[1])**2+(a[2]-b[2])**2);
-  for(let y=s0;y<e0;y+=3)for(let x=s0;x<e0;x+=3){
-    const i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2],lum=(r+g+b)/3;if(lum<12||lum>248)continue;
-    const lab=rgbToLab(r,g,b),k=(lab[0]/10|0)+","+(lab[1]/10|0)+","+(lab[2]/10|0);
-    const c=bins.get(k)||{n:0,r:0,g:0,b:0};c.n++;c.r+=r;c.g+=g;c.b+=b;bins.set(k,c);labs.push(lab);
-  }
-  let best=null;for(const c of bins.values())if(!best||c.n>best.n)best=c;
-  if(!best){currentScore=0;foundHex=null;}else{
-    const rgb=[best.r,best.g,best.b].map(v=>Math.round(v/best.n));
-    foundHex="#"+rgb.map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
-    const s1=Math.max(0,100-dE(rgbToLab(...rgb),tl)*1.9);
-    const cov=labs.filter(l=>dE(l,tl)<16).length/labs.length*100;
-    currentScore=Math.max(0,Math.min(100,s1*.75+cov*.25));
-  }
+  const r=Scoring.analyze(d,W,target.hex);currentScore=r.score;foundHex=r.foundHex;
   $("analysisResult").hidden=false;
-  $("analysisResult").innerHTML=`<div><small>PROCJENJENA SLIČNOST</small><br><strong>${currentScore.toFixed(1)}%</strong></div><div class="cmp"><i style="background:${target.hex}" title="Tražena"></i><i style="background:${foundHex||"#333"}" title="Tvoja"></i></div><small>Tražena → tvoja dominantna boja ${foundHex||""}</small>`;
+  $("analysisResult").innerHTML=`<div><small>PROCJENJENA SLIČNOST</small><br><strong>${currentScore.toFixed(1)}%</strong></div><div class="cmp"><i style="background:${target.hex}" title="Tražena"></i><i style="background:${foundHex||"#333"}" title="Tvoja"></i></div><small>Tvoja dominantna boja ${foundHex||"nije pronađena"}<br>${Math.round(r.share)}% kadra je blizu tražene</small>`;
   if(navigator.vibrate)navigator.vibrate(currentScore>=75?[40,40,40]:30);
 }
 function finishSoloWithoutPhoto() {
@@ -176,9 +153,11 @@ function submitSolo() {
   soloAttempts=data.attempts;soloStreak=data.streak;renderLeaderboard();showSoloSummary(currentScore,capturedData);
 }
 function showSoloSummary(score,photo) {
-  $("resultsTitle").textContent=score?"Dobar ulov!":"Vrijeme je isteklo";
+  $("resultsTitle").textContent=photo?(score>=75?"Odličan ulov!":score>=40?"Dobar ulov!":"Nije baš ta boja"):"Vrijeme je isteklo";
   $("resultsContent").innerHTML=`<div class="results-hero"><div class="results-big">${score.toFixed(1)}%</div><div><b>${score>=90?"Nevjerovatna preciznost!":score>=75?"Odličan pogodak!":score>=50?"Dobar pokušaj!":"Svaki pokušaj je trening."}</b><p>Tražena boja: ${target.hex} · ${target.name}</p></div></div>${photo?`<div class="result-card"><span class="result-place">✓</span><img src="${photo}" alt="Tvoj ulov"><div class="result-info"><b>Tvoj pronađeni predmet</b><small>Sačuvano u najboljih 5 ako je rezultat dovoljno visok</small></div><strong class="result-score">${score.toFixed(1)}%</strong></div>`:"<div class='empty-board'>Nema fotografije za ovu rundu.</div>"}`;
-  $("nextRoundBtn").textContent="Igraj ponovo ↗";$("nextRoundBtn").onclick=()=>startGame("solo");
+  $("nextRoundBtn").hidden=false;$("nextRoundBtn").textContent="Igraj ponovo ↗";$("nextRoundBtn").onclick=()=>startGame("solo");
+  shareText=`Pronašao/la sam ${target.name} (${target.hex}) sa ${score.toFixed(1)}% preciznosti u igri „Zaustavite momenat na tren!“ ${location.origin}`;
+  $("shareBtn").hidden=!score;countUp(document.querySelector(".results-big"),score);
   showScreen("resultsScreen");
 }
 function submitTimeout() {
@@ -208,6 +187,8 @@ function renderRoom(room) {
     $("playersList").append(el);
   });
   isHost=room.hostId===socket.id;
+  if(room.status==="lobby"&&!$("roomScreen").classList.contains("active"))showScreen("roomScreen");
+  if(mode==="multi"&&$("gameScreen").classList.contains("active")){$("liveStatus").hidden=false;$("liveStatus").textContent=`${room.players.filter(p=>p.submitted).length}/${room.players.length} predalo`;}
   $("startRoomBtn").hidden=!isHost||room.status!=="lobby";
   $("hostHint").textContent=isHost?"Kada su svi u sobi, pokreni igru.":"Čekaš domaćina da pokrene igru.";
   if(room.status==="results"&&$("resultsScreen").classList.contains("active"))$("nextRoundBtn").hidden=!isHost;
@@ -216,6 +197,7 @@ function renderRoom(room) {
   }
 }
 function showMultiResults(data) {
+  $("shareBtn").hidden=true;roundLive=false;
   clearInterval(timerInterval);stopCamera();showScreen("resultsScreen");
   $("resultsTitle").textContent=`Rezultati runde ${data.round}`;
   const ranking=data.ranking||[];
@@ -239,7 +221,8 @@ function showMultiResults(data) {
 function showGameFinished(data) {
   $("resultsTitle").textContent="Konačni poredak";
   $("resultsContent").innerHTML=`<div class="results-hero"><div class="results-big">♛</div><div><b>${data.players[0]?.name||"Ekipa"}</b><p>Pobjednik cijele igre</p></div></div><div class="result-list">${data.players.map((p,i)=>`<div class="result-card"><span class="result-place">#${i+1}</span><div></div><div class="result-info"><b>${escapeHtml(p.name)}</b><small>${p.score} bodova</small></div><strong class="result-score">${p.score}</strong></div>`).join("")}</div>`;
-  $("nextRoundBtn").hidden=true;
+  $("shareBtn").hidden=true;$("nextRoundBtn").hidden=!isHost;$("nextRoundBtn").textContent="Nova igra ↻";
+  $("nextRoundBtn").onclick=()=>socket.emit("room:reset",{code:roomCode},res=>{if(!res?.ok)toast(res?.error||"Ne mogu pokrenuti novu igru.");});
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -282,6 +265,16 @@ socket.on("room:update",room=>{if(roomCode===room.code){renderRoom(room);}});
 socket.on("round:results",showMultiResults);
 socket.on("game:finished",showGameFinished);
 socket.on("connect",()=>{});
-socket.on("disconnect",()=>toast("Veza je prekinuta. Pokušavam ponovo..."));
+socket.on("disconnect",()=>{if(roomCode){goHome();toast("Veza sa serverom je prekinuta. Uđi ponovo u sobu.");}});
+const howModal=$("howModal");
+function openHow(){howModal.hidden=false;document.body.classList.add("modal-open");$("howClose").focus();}
+function closeHow(){howModal.hidden=true;document.body.classList.remove("modal-open");try{localStorage.setItem("zm.seenHow","1");}catch{}}
+$("helpBtn").onclick=openHow;$("howLink").onclick=openHow;$("howClose").onclick=closeHow;$("howOk").onclick=closeHow;
+howModal.addEventListener("click",e=>{if(e.target===howModal)closeHow();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!howModal.hidden)closeHow();});
+$("soundBtn").textContent=muted?"🔇":"🔊";
+$("soundBtn").onclick=()=>{muted=!muted;try{localStorage.setItem("zm.muted",muted?"1":"0");}catch{}$("soundBtn").textContent=muted?"🔇":"🔊";if(!muted)beep(660);};
+$("shareBtn").onclick=async()=>{try{if(navigator.share)await navigator.share({text:shareText});else{await navigator.clipboard.writeText(shareText);toast("Tekst je kopiran.");}}catch{}};
+try{if(!localStorage.getItem("zm.seenHow"))setTimeout(openHow,700);}catch{}
 renderLeaderboard();
 $("soloPreview").style.background="linear-gradient(135deg,#a78bfa,#d7f36a)";

@@ -10,3 +10,39 @@
 .file-btn{display:inline-block;margin-top:8px}
 .mini-swatch{background-size:200% 200%;animation:shift 4s ease infinite}@keyframes shift{50%{background-position:100% 100%}}
 @media(max-width:700px){.app-shell{padding:0 16px 20px}.topbar{height:70px}.top-status{display:none}.mode-grid,.solo-layout,.room-grid{grid-template-columns:1fr}.players-list{grid-template-columns:1fr 1fr}.home-bottom{flex-direction:column;gap:8px;text-align:center}.record-strip{gap:14px}.result-card{grid-template-columns:34px 60px 1fr auto}.result-card img{width:60px;height:54px}.room-controls{flex-direction:column;align-items:stretch}.camera-stage{aspect-ratio:4/3}.viewfinder{inset:15% 20%}}
+
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.primary-btn:active,.secondary-btn:active,.mode-card:active,.back-btn:active{transform:scale(.97)}
+.primary-btn:disabled,.secondary-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.primary-btn[hidden],.secondary-btn[hidden]{display:none}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#ffffff0a;color:var(--text);font:700 15px "Space Grotesk";cursor:pointer;transition:.18s}
+.icon-btn:hover{background:#ffffff18}
+.how-wrap{text-align:center;margin:22px auto 0}
+.live-status{margin-top:6px;font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--purple)}
+.game-top{position:sticky;top:0;z-index:5;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:#080810d9;backdrop-filter:blur(6px);animation:rise .25s ease}
+.modal[hidden]{display:none}
+.modal-card{position:relative;width:min(640px,100%);max-height:92vh;overflow:auto;padding:28px 26px;background:linear-gradient(145deg,#232330,#181821);border:1px solid #ffffff1c;border-radius:24px;box-shadow:0 30px 80px #000a}
+.modal-card h2{font:700 30px "Space Grotesk";margin:6px 0 14px}
+.modal-card h3{font:700 17px "Space Grotesk";margin:24px 0 8px;color:var(--lime)}
+.modal-card p,.modal-card li{font-size:13px;line-height:1.7;color:#cfccd9}
+.modal-card p{margin:0 0 10px}
+.modal-close{position:absolute;right:16px;top:14px;width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:#ffffff0a;color:#fff;font-size:20px;cursor:pointer}
+.how-steps{padding-left:20px;margin:0}.how-steps li{margin-bottom:6px}
+.how-tips{padding-left:20px;margin:0 0 6px}
+.how-examples{display:grid;gap:7px;margin:12px 0}
+.how-examples div{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:8px 10px;background:#ffffff08;border:1px solid var(--line);border-radius:11px}
+.how-examples i{height:26px;border-radius:7px;border:1px solid #ffffff30}
+.how-examples span{font-size:11px;color:#bdbac9;line-height:1.4}
+.how-examples b{font:700 14px "Space Grotesk";color:var(--lime)}
+.modal-card .full{margin-top:20px}
+body.modal-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:700px){.modal-card{padding:22px 18px}.how-examples div{grid-template-columns:54px 1fr auto}.results-actions{flex-wrap:wrap}.results-actions button{flex:1 1 140px}.h1{letter-spacing:-2px}h1{letter-spacing:-2px}}
+
+[hidden]{display:none!important}
+.camera-stage{aspect-ratio:4/3;background:#0b0b11}
+.camera-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0b11}
+.camera-stage .viewfinder{inset:auto;left:50%;top:50%;height:60%;aspect-ratio:1;width:auto;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 999px #0000004d}

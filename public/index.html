@@ -16,7 +16,7 @@
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" id="homeBrand"><span class="brand-mark">◉</span><span>ZAUSTAVITE MOMENAT<br><small>NA TREN!</small></span></a>
-      <div class="top-status"><span class="live-dot"></span> IGRAJ GDJE GOD DA SI</div>
+      <div class="top-actions"><div class="top-status"><span class="live-dot"></span> IGRAJ GDJE GOD DA SI</div><button class="icon-btn" id="helpBtn" aria-label="Kako se igra" title="Kako se igra">?</button><button class="icon-btn" id="soundBtn" aria-label="Zvuk uključen/isključen" title="Zvuk">🔊</button></div>
     </header>
 
     <section id="homeScreen" class="screen active">
@@ -34,12 +34,13 @@
           <span class="mode-icon">◎</span><span class="mode-tag">OKUPI EKIPU</span><strong>Multiplayer</strong><small>Napravi sobu, pozovi prijatelje i uporedite rezultate.</small><span class="mode-arrow">↗</span>
         </button>
       </div>
+      <div class="how-wrap"><button class="secondary-btn" id="howLink">❓ Kako se igra i kako se računa rezultat</button></div>
       <div class="home-bottom"><span>📸 KAMERA JE TVOJE ORUŽJE</span><span>01 / PRONAĐI · 02 / SLIKAJ · 03 / POBIJEDI</span></div>
     </section>
 
     <section id="soloScreen" class="screen">
       <div class="section-head"><button class="back-btn" data-home>←</button><div><div class="eyebrow">LIČNI IZAZOV</div><h2>Solo izazov</h2></div><span class="pill">TOP 5</span></div>
-      <div class="record-strip"><div><small>NAJBOLJI REZULTAT</small><strong id="bestScore">--<i>%</i></strong></div><div class="record-divider"></div><div><small>UKUPNO POKUŠAJA</small><strong id="attemptCount">0</strong></div><div class="record-divider"></div><div><small>NAJBOLJI NIZ</small><strong id="streakCount">0</strong></div></div>
+      <div class="record-strip"><div><small>NAJBOLJI REZULTAT</small><strong id="bestScore">--<i>%</i></strong></div><div class="record-divider"></div><div><small>UKUPNO POKUŠAJA</small><strong id="attemptCount">0</strong></div><div class="record-divider"></div><div><small>NIZ POGODAKA</small><strong id="streakCount">0</strong></div></div>
       <div class="solo-layout">
         <div class="panel challenge-panel">
           <div class="panel-label">TVOJ SLJEDEĆI IZAZOV <span class="tiny-dot"></span></div>
@@ -81,7 +82,7 @@
     </section>
 
     <section id="gameScreen" class="screen">
-      <div class="game-top"><div><div class="eyebrow" id="gameModeLabel">SOLO IZAZOV</div><div class="round-label" id="roundLabel">RUNDA 1</div></div><div class="timer-wrap"><svg viewBox="0 0 64 64"><circle class="timer-track" cx="32" cy="32" r="27"></circle><circle class="timer-progress" id="timerProgress" cx="32" cy="32" r="27"></circle></svg><strong id="timerText">60</strong></div></div>
+      <div class="game-top"><div><div class="eyebrow" id="gameModeLabel">SOLO IZAZOV</div><div class="round-label" id="roundLabel">RUNDA 1</div><div class="live-status" id="liveStatus" hidden></div></div><div class="timer-wrap"><svg viewBox="0 0 64 64"><circle class="timer-track" cx="32" cy="32" r="27"></circle><circle class="timer-progress" id="timerProgress" cx="32" cy="32" r="27"></circle></svg><strong id="timerText">60</strong></div></div>
       <div class="target-card"><div><span class="eyebrow">PRONAĐI NEŠTO OVE BOJE</span><h2 id="targetName">Tvoja boja</h2><span id="targetHex" class="hex-code">#AABBCC</span></div><div class="target-swatch" id="targetSwatch"></div></div>
       <div class="camera-panel panel">
         <div class="camera-heading"><div><span class="eyebrow">TVOJ OBJEKTIV</span><h3>Uhvatite boju</h3></div><span class="camera-live"><i></i> KAMERA</span></div>
@@ -101,14 +102,53 @@
     <section id="resultsScreen" class="screen">
       <div class="section-head"><div><div class="eyebrow">REZULTATI IZAZOVA</div><h2 id="resultsTitle">Kako ste prošli?</h2></div><span class="pill">REZULTATI</span></div>
       <div id="resultsContent"></div>
-      <div class="results-actions"><button class="primary-btn" id="nextRoundBtn">Sljedeća runda <span>↗</span></button><button class="secondary-btn" data-home>Početni ekran</button></div>
+      <div class="results-actions"><button class="primary-btn" id="nextRoundBtn">Sljedeća runda <span>↗</span></button><button class="secondary-btn" id="shareBtn" hidden>Podijeli ↗</button><button class="secondary-btn" data-home>Početni ekran</button></div>
     </section>
 
     <footer class="footer"><span>ZAUSTAVITE MOMENAT NA TREN!</span><span>SVIJET JE TVOJA PALETA.</span></footer>
   </main>
+  <div id="howModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="howClose" aria-label="Zatvori">×</button>
+      <div class="eyebrow">PRAVILA IGRE</div><h2 id="howTitle">Kako se igra</h2>
+      <ol class="how-steps">
+        <li><b>Dobiješ boju.</b> Pojavi se boja (npr. „Tamnoplava“ sa hex kodom) i kreće tajmer.</li>
+        <li><b>Pronađi predmet te boje</b> u stvarnom svijetu: majica, cvijet, olovka, bilo šta.</li>
+        <li><b>Slikaj ga</b> tako da predmet ispuni središte kadra, pa potvrdi fotografiju prije isteka vremena.</li>
+        <li><b>Igra ocijeni sličnost</b> (0–100%). U multiplayeru pobjeđuje ko ima najbolji rezultat u rundi.</li>
+      </ol>
+      <h3>Kako se računa rezultat?</h3>
+      <p>Gleda se <b>središnjih 60% slike</b>. Boje piksela se grupišu u slične nijanse, pa igra uzme <b>najveću grupu</b> – to je „tvoja dominantna boja“. Rezultat je pola-pola:</p>
+      <ul class="how-tips">
+        <li><b>50%</b> – koliko je dominantna boja blizu tražene.</li>
+        <li><b>50%</b> – koliki dio kadra je blizu tražene boje.</li>
+      </ul>
+      <p><b>Boje se NE miješaju i ne uprosječuju.</b> Ako se traži plava sa svjetlinom 50%, a pola slike je svjetlina 25%, a pola 75%, igra to ne računa kao „prosječnih 50%“. Svaki dio se mjeri posebno, a nijedan nije blizu tražene boje, pa je rezultat nizak. Svjetlina i sjene se tolerišu više nego nijansa (plava mora ostati plava), pa mala sjena na pravom predmetu ne šteti.</p>
+      <div class="how-examples">
+        <div><i style="background:#2662D9"></i><span>Cijela slika tačne boje</span><b>100%</b></div>
+        <div><i style="background:repeating-linear-gradient(90deg,#2561D6 0 10px,#2A68DE 10px 20px)"></i><span>Pravi predmet, malo sjene i svjetla</span><b>≈ 99%</b></div>
+        <div><i style="background:#1F4EAD"></i><span>Ista nijansa, malo tamnija (svjetlina 40 umjesto 50)</span><b>≈ 88%</b></div>
+        <div><i style="background:linear-gradient(90deg,#2662D9 75%,#C82828 75%)"></i><span>75% tačna boja + 25% druga</span><b>≈ 96%</b></div>
+        <div><i style="background:linear-gradient(90deg,#2662D9 50%,#C82828 50%)"></i><span>50% tačna boja + 50% druga</span><b>≈ 75%</b></div>
+        <div><i style="background:linear-gradient(90deg,#13316C 50%,#93B0EC 50%)"></i><span>50% mnogo tamnija + 50% mnogo svjetlija nijansa</span><b>≈ 18%</b></div>
+        <div><i style="background:#C82828"></i><span>Potpuno druga boja</span><b>0%</b></div>
+      </div>
+      <h3>Bodovi u multiplayeru</h3>
+      <p>Svaka runda donosi bodove jednake tvom rezultatu (do 100), plus bonus za najbolje: <b>+20</b> prvom, <b>+10</b> drugom i <b>+5</b> trećem mjestu. Ko skupi najviše bodova kroz sve runde, pobjeđuje.</p>
+      <h3>Savjeti</h3>
+      <ul class="how-tips">
+        <li>Približi se predmetu i ispuni središte kadra jednom bojom.</li>
+        <li>Izbjegavaj jako direktno svjetlo i duboku sjenu, jer mijenjaju boju.</li>
+        <li>Mat površine rade bolje od sjajnih.</li>
+        <li>Ako slika ne radi, koristi dugme „Ili slikaj telefonom“.</li>
+      </ul>
+      <button class="primary-btn full" id="howOk">Razumijem, igramo! <span>↗</span></button>
+    </div>
+  </div>
   <div id="countdown" class="countdown" hidden></div>
   <div id="toast" class="toast"></div>
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/scoring.js"></script>
   <script src="/client.js"></script>
 </body>
 </html>

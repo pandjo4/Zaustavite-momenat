@@ -1,18 +1,22 @@
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
-const crypto = require("crypto");
+const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, { cors: { origin: "*" }, maxHttpBufferSize: 2e6 });
 const PORT = process.env.PORT || 3000;
 
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 const rooms = new Map();
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function cleanName(n) {
+  return String(n || "").replace(/\s+/g, " ").trim().slice(0, 18) || "Igrač";
+}
 
 function makeCode() {
   let code;
@@ -123,7 +127,7 @@ io.on("connection", socket => {
     const code = makeCode();
     const player = {
       id: socket.id,
-      name: String(name || "Igrač").slice(0, 18),
+      name: cleanName(name),
       score: 0, submitted: false, photo: null, color: null, similarity: null
     };
     const room = {
@@ -146,7 +150,7 @@ io.on("connection", socket => {
     if (room.status !== "lobby") return cb({ ok: false, error: "Igra je već počela." });
     if (room.players.size >= 12) return cb({ ok: false, error: "Soba je puna (maksimalno 12 igrača)." });
     const player = {
-      id: socket.id, name: String(name || "Igrač").slice(0, 18),
+      id: socket.id, name: cleanName(name),
       score: 0, submitted: false, photo: null, color: null, similarity: null
     };
     room.players.set(socket.id, player);
@@ -158,6 +162,7 @@ io.on("connection", socket => {
   socket.on("room:start", ({ code }, cb = () => {}) => {
     const room = rooms.get(String(code || "").toUpperCase());
     if (!room || room.hostId !== socket.id) return cb({ ok: false, error: "Samo domaćin može pokrenuti igru." });
+    if (room.status !== "lobby") return cb({ ok: false, error: "Igra je već počela." });
     if (room.players.size < 1) return cb({ ok: false, error: "Nema igrača." });
     startRound(room);
     cb({ ok: true });
@@ -182,6 +187,7 @@ io.on("connection", socket => {
   socket.on("round:next", ({ code }, cb = () => {}) => {
     const room = rooms.get(String(code || "").toUpperCase());
     if (!room || room.hostId !== socket.id) return cb({ ok: false, error: "Samo domaćin može nastaviti." });
+    if (room.status !== "results") return cb({ ok: false, error: "Runda još traje." });
     if (room.round >= room.totalRounds) {
       room.status = "finished";
       emitRoom(room);
@@ -191,6 +197,17 @@ io.on("connection", socket => {
       return cb({ ok: true, finished: true });
     }
     startRound(room);
+    cb({ ok: true });
+  });
+
+  socket.on("room:reset", ({ code }, cb = () => {}) => {
+    const room = rooms.get(String(code || "").toUpperCase());
+    if (!room || room.hostId !== socket.id) return cb({ ok: false, error: "Samo domaćin može pokrenuti novu igru." });
+    if (room.status !== "finished") return cb({ ok: false, error: "Igra još traje." });
+    if (room.timer) clearTimeout(room.timer);
+    room.timer = null; room.status = "lobby"; room.round = 0; room.target = null; room.deadline = null; room.startsAt = null;
+    for (const p of room.players.values()) { p.score = 0; p.gained = 0; p.submitted = false; p.photo = null; p.color = null; p.similarity = null; }
+    emitRoom(room);
     cb({ ok: true });
   });
 

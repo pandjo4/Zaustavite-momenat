@@ -25,6 +25,23 @@ Za testiranje kamere na telefonu koristi HTTPS adresu. Kamera u mobilnim pregled
 
 Render dodjeljuje port kroz `process.env.PORT`, što server već koristi.
 
+## Kako se igra
+
+1. Dobiješ boju (ime + hex kod) i kreće tajmer (u multiplayeru prvo 3-2-1 odbrojavanje).
+2. Pronađi predmet te boje, slikaj ga tako da ispuni okvir i potvrdi fotografiju.
+3. Igra daje rezultat 0–100%.
+
+### Kako se računa rezultat
+Analizira se samo područje unutar okvira (središnjih 60% kvadratnog kadra). Boje piksela se grupišu (CIE Lab), a najveća grupa je „dominantna boja“.
+
+- 50% rezultata: koliko je dominantna boja blizu tražene.
+- 50% rezultata: koliki dio područja je blizu tražene boje.
+
+Boje se **ne uprosječuju**: pola slike svjetlina 25% i pola 75% ne daje „50%“, nego nizak rezultat, jer nijedan dio nije blizu tražene boje. Svjetlina se računa blaže (težina 0.6) od nijanse, pa sjene na pravom predmetu ne škode mnogo. Logika je u `public/scoring.js`, a testovi se pokreću sa `npm test`.
+
+### Bodovi u multiplayeru
+Svaka runda donosi bodove jednake rezultatu plus bonus: +20 / +10 / +5 za prva tri mjesta. Domaćin na kraju može pokrenuti „Novu igru“ u istoj sobi.
+
 ## Šta je uključeno
 
 - Solo izazov sa 60 sekundi.
